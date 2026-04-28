@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منظم يوم الطالب</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #ffffff;
+      --bg2: #f5f5f3;
+      --bg3: #eeede8;
+      --text: #1a1a1a;
+      --text2: #555;
+      --text3: #999;
+      --border: rgba(0,0,0,0.12);
+      --border2: rgba(0,0,0,0.22);
+      --purple: #534AB7;
+      --purple-dark: #3C3489;
+      --green: #1D9E75;
+      --amber: #BA7517;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1c1c1e;
+        --bg2: #2c2c2e;
+        --bg3: #3a3a3c;
+        --text: #f0f0f0;
+        --text2: #aaa;
+        --text3: #666;
+        --border: rgba(255,255,255,0.1);
+        --border2: rgba(255,255,255,0.2);
+      }
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, sans-serif;
+      background: var(--bg3);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 1.5rem 1rem;
+      direction: rtl;
+    }
+    .page-title {
+      text-align: center;
+      font-size: 20px;
+      font-weight: 500;
+      color: var(--purple);
+      margin-bottom: 1.5rem;
+    }
+    .wrapper { max-width: 600px; margin: 0 auto; }
+    .section {
+      background: var(--bg);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .section-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text2);
+      margin-bottom: 1rem;
+    }
+    .hero-input {
+      width: 100%;
+      font-size: 22px;
+      font-weight: 500;
+      border: none;
+      border-bottom: 2px solid var(--border2);
+      background: transparent;
+      color: var(--text);
+      padding: 0.5rem 0;
+      outline: none;
+      text-align: center;
+      font-family: inherit;
+    }
+    .hero-input::placeholder { color: var(--text3); }
+    .hero-input:focus { border-bottom-color: var(--purple); }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    label { font-size: 13px; color: var(--text2); display: block; margin-bottom: 4px; }
+    input[type=text], input[type=time], input[type=number] {
+      width: 100%;
+      padding: 8px 10px;
+      border: 0.5px solid var(--border2);
+      border-radius: var(--radius-md);
+      background: var(--bg2);
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+    input:focus { border-color: var(--purple); }
+    .subject-item {
+      background: var(--bg2);
+      border-radius: var(--radius-md);
+      padding: 0.75rem 1rem;
+      margin-bottom: 8px;
+      border: 0.5px solid var(--border);
+    }
+    .subject-item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .subject-label { font-size: 14px; font-weight: 500; color: var(--text); }
+    .remove-btn {
+      background: none; border: none; color: var(--text3);
+      cursor: pointer; font-size: 16px; padding: 2px 6px;
+      border-radius: 4px; font-family: inherit;
+    }
+    .remove-btn:hover { background: #fee2e2; color: #b91c1c; }
+    .add-btn {
+      border: 0.5px dashed var(--border2);
+      background: transparent;
+      border-radius: var(--radius-md);
+      padding: 0.6rem 1rem;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text2);
+      width: 100%;
+      margin-top: 8px;
+      font-family: inherit;
+    }
+    .add-btn:hover { background: var(--bg2); color: var(--text); }
+    .generate-btn {
+      width: 100%;
+      padding: 0.85rem;
+      background: var(--purple);
+      border: none;
+      border-radius: var(--radius-lg);
+      color: white;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      margin-top: 0.5rem;
+      font-family: inherit;
+    }
+    .generate-btn:hover { background: var(--purple-dark); }
+    .generate-btn:active { transform: scale(0.98); }
+    .schedule-container { display: none; }
+    .schedule-header { text-align: center; margin-bottom: 1.5rem; }
+    .student-name-display { font-size: 24px; font-weight: 500; color: var(--text); }
+    .student-name-display span { color: var(--purple); }
+    .progress-bar-wrap {
+      height: 6px; background: var(--bg3);
+      border-radius: 6px; margin: 0.75rem 0; overflow: hidden;
+    }
+    .progress-bar { height: 100%; background: var(--purple); border-radius: 6px; transition: width 0.5s; }
+    .total-info { display: flex; justify-content: space-between; font-size: 13px; color: var(--text2); }
+    .task-card {
+      background: var(--bg);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1rem 1.25rem;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: opacity 0.3s;
+    }
+    .task-card.done { opacity: 0.5; }
+    .task-card.done .task-name { text-decoration: line-through; }
+    .task-color-bar { width: 4px; border-radius: 4px; flex-shrink: 0; align-self: stretch; }
+    .task-info { flex: 1; min-width: 0; }
+    .task-name { font-size: 15px; font-weight: 500; color: var(--text); }
+    .session-num { font-size: 11px; color: var(--text3); margin-top: 1px; }
+    .task-meta { font-size: 13px; color: var(--text2); margin-top: 2px; }
+    .task-type-badge {
+      font-size: 11px; padding: 2px 8px;
+      border-radius: 20px; display: inline-block; margin-top: 4px;
+    }
+    .badge-study { background: #EEEDFE; color: #3C3489; }
+    .badge-break { background: #EAF3DE; color: #27500A; }
+    .badge-external { background: #FAEEDA; color: #633806; }
+    .timer-section { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .timer-display {
+      font-size: 18px; font-weight: 500; color: var(--text);
+      min-width: 52px; text-align: center; font-variant-numeric: tabular-nums;
+    }
+    .timer-btn {
+      width: 36px; height: 36px; border-radius: 50%;
+      border: 0.5px solid var(--border2);
+      background: transparent; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; color: var(--text); font-family: inherit;
+    }
+    .timer-btn:hover { background: var(--bg2); }
+    .done-check {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--green);
+      display: none; align-items: center; justify-content: center;
+    }
+    .reset-btn {
+      border: 0.5px solid var(--border2);
+      background: transparent;
+      border-radius: var(--radius-md);
+      padding: 0.5rem 1.25rem;
+      cursor: pointer; font-size: 13px;
+      color: var(--text2); margin-top: 1rem;
+      font-family: inherit;
+    }
+    .reset-btn:hover { background: var(--bg2); }
+    @media (max-width: 480px) {
+      .row { grid-template-columns: 1fr; }
+      .timer-display { font-size: 15px; min-width: 44px; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrapper">
+  <div class="page-title">منظم يومك الدراسي</div>
+
+  <div id="form-view">
+    <div class="section" style="text-align:center;">
+      <p class="section-title">اكتب اسمك يا بطل</p>
+      <input class="hero-input" id="studentName" type="text" placeholder="اسمك هنا..." />
+    </div>
+
+    <div class="section">
+      <p class="section-title">وقت البداية والراحة</p>
+      <div class="row">
+        <div><label>بتبدأ الدراسة امتى؟</label><input type="time" id="startTime" value="09:00" /></div>
+        <div><label>مدة الراحة بين الحصص (دقيقة)</label><input type="number" id="breakDur" value="10" min="5" max="60" /></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <p class="section-title">الحصص اللي هتذاكرها النهارده</p>
+      <div id="subjectsList"></div>
+      <button class="add-btn" onclick="addSubject()">+ أضف حصة</button>
+    </div>
+
+    <div class="section">
+      <p class="section-title">حصص خارجية (سنتر / تدريب) — اختياري</p>
+      <div id="externalList"></div>
+      <button class="add-btn" onclick="addExternal()">+ أضف حصة خارجية</button>
+    </div>
+
+    <button class="generate-btn" onclick="generateSchedule()">اعمللي جدول يومي</button>
+  </div>
+
+  <div class="schedule-container" id="schedule-view">
+    <div class="schedule-header">
+      <div class="student-name-display" id="nameDisplay"></div>
+      <div style="font-size:13px;color:var(--text2);margin-top:4px;" id="summaryLine"></div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" id="progressBar" style="width:0%"></div>
+      </div>
+      <div class="total-info">
+        <span id="doneCount">0 مهمة منجزة</span>
+        <span id="totalCount"></span>
+      </div>
+    </div>
+    <div id="scheduleCards"></div>
+    <div style="text-align:center;">
+      <button class="reset-btn" onclick="goBack()">← عدّل الجدول</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let subjects = [], externals = [], tasks = [], timers = {};
+let sc = 0, ec = 0;
+
+function addSubject() {
+  sc++;
+  subjects.push({ id: sc, name: '', dur: 45 });
+  renderSubjects();
+}
+function removeSubject(id) {
+  subjects = subjects.filter(s => s.id !== id);
+  renderSubjects();
+}
+function updateSubject(id, field, val) {
+  const s = subjects.find(x => x.id === id);
+  if (s) s[field] = val;
+}
+function renderSubjects() {
+  document.getElementById('subjectsList').innerHTML = subjects.map((s, i) => `
+    <div class="subject-item">
+      <div class="subject-item-header">
+        <span class="subject-label">حصة ${i + 1}</span>
+        <button class="remove-btn" onclick="removeSubject(${s.id})">✕</button>
+      </div>
+      <div class="row">
+        <div><label>اسم المادة</label>
+          <input type="text" placeholder="مثال: رياضيات" value="${s.name}"
+            oninput="updateSubject(${s.id},'name',this.value)" /></div>
+        <div><label>المدة (دقيقة)</label>
+          <input type="number" value="${s.dur}" min="10" max="180"
+            oninput="updateSubject(${s.id},'dur',parseInt(this.value)||45)" /></div>
+      </div>
+    </div>`).join('');
+}
+
+function addExternal() {
+  ec++;
+  externals.push({ id: ec, name: '', start: '', dur: 60 });
+  renderExternals();
+}
+function removeExternal(id) {
+  externals = externals.filter(e => e.id !== id);
+  renderExternals();
+}
+function updateExternal(id, field, val) {
+  const e = externals.find(x => x.id === id);
+  if (e) e[field] = val;
+}
+function renderExternals() {
+  document.getElementById('externalList').innerHTML = externals.map((e, i) => `
+    <div class="subject-item">
+      <div class="subject-item-header">
+        <span class="subject-label">حصة خارجية ${i + 1}</span>
+        <button class="remove-btn" onclick="removeExternal(${e.id})">✕</button>
+      </div>
+      <div class="row">
+        <div><label>الاسم</label>
+          <input type="text" placeholder="سنتر / تدريب..." value="${e.name}"
+            oninput="updateExternal(${e.id},'name',this.value)" /></div>
+        <div><label>وقت البداية</label>
+          <input type="time" value="${e.start}"
+            oninput="updateExternal(${e.id},'start',this.value)" /></div>
+      </div>
+      <div style="margin-top:8px;"><label>المدة (دقيقة)</label>
+        <input type="number" value="${e.dur}" min="15" max="300"
+          oninput="updateExternal(${e.id},'dur',parseInt(this.value)||60)" /></div>
+    </div>`).join('');
+}
+
+function toMins(t) { const [h,m]=t.split(':').map(Number); return h*60+m; }
+function toStr(m) { return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0'); }
+function fmt(s) { return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); }
+
+function generateSchedule() {
+  const name = document.getElementById('studentName').value.trim() || 'البطل';
+  const start = toMins(document.getElementById('startTime').value || '09:00');
+  const brk = parseInt(document.getElementById('breakDur').value) || 10;
+  if (!subjects.length) { alert('أضف حصة واحدة على الأقل!'); return; }
+
+  let all = [];
+  externals.forEach(e => {
+    if (e.start) all.push({ type:'external', name: e.name||'حصة خارجية', startMins: toMins(e.start), dur: e.dur });
+  });
+
+  let cursor = start;
+  subjects.forEach((s, i) => {
+    const name2 = s.name.trim() || `مادة ${i+1}`;
+    const dur = s.dur || 45;
+    let safe = false;
+    while (!safe) {
+      const ov = all.find(t => t.type==='external' && cursor < t.startMins+t.dur && cursor+dur > t.startMins);
+      if (ov) cursor = ov.startMins + ov.dur + brk; else safe = true;
+    }
+    all.push({ type:'study', name: name2, startMins: cursor, dur });
+    cursor += dur;
+    if (i < subjects.length - 1) {
+      all.push({ type:'break', name:'استراحة', startMins: cursor, dur: brk });
+      cursor += brk;
+    }
+  });
+
+  all.sort((a,b) => a.startMins - b.startMins);
+  tasks = all.map((t,i) => ({...t, id:i, done:false, running:false, remaining: t.dur*60}));
+
+  const total = tasks.filter(t=>t.type==='study').reduce((s,t)=>s+t.dur,0);
+  document.getElementById('nameDisplay').innerHTML = `يومك يا <span style="color:var(--purple)">${name}</span>`;
+  document.getElementById('summaryLine').textContent = `${subjects.length} حصة • إجمالي وقت الدراسة: ${total} دقيقة`;
+  document.getElementById('totalCount').textContent = tasks.length + ' مهمة';
+
+  renderCards();
+  document.getElementById('form-view').style.display = 'none';
+  document.getElementById('schedule-view').style.display = 'block';
+  updateProgress();
+}
+
+const clrs = { study:'#534AB7', break:'#1D9E75', external:'#BA7517' };
+
+function renderCards() {
+  let sn = 0;
+  document.getElementById('scheduleCards').innerHTML = tasks.map(t => {
+    if (t.type==='study') sn++;
+    return `
+    <div class="task-card${t.done?' done':''}" id="card-${t.id}">
+      <div class="task-color-bar" style="background:${clrs[t.type]};min-height:48px;"></div>
+      <div class="task-info">
+        <div class="task-name">${t.name}</div>
+        ${t.type==='study'?`<div class="session-num">حصة ${sn}</div>`:''}
+        <div class="task-meta">${toStr(t.startMins)} ← ${toStr(t.startMins+t.dur)} (${t.dur} دقيقة)</div>
+        <span class="task-type-badge badge-${t.type}">${t.type==='study'?'دراسة':t.type==='break'?'راحة':'خارجي'}</span>
+      </div>
+      <div class="timer-section">
+        <div class="timer-display" id="timer-${t.id}">${fmt(t.remaining)}</div>
+        <button class="timer-btn" id="btn-${t.id}" onclick="toggleTimer(${t.id})">▶</button>
+        <div class="done-check" id="check-${t.id}" style="display:none;">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <polyline points="3,8 6,12 13,4" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleTimer(id) {
+  const t = tasks.find(x=>x.id===id);
+  if (!t||t.done) return;
+  if (t.running) {
+    clearInterval(timers[id]); t.running=false;
+    document.getElementById('btn-'+id).textContent='▶';
+  } else {
+    t.running=true;
+    document.getElementById('btn-'+id).textContent='⏸';
+    timers[id]=setInterval(()=>{
+      t.remaining--;
+      document.getElementById('timer-'+id).textContent=fmt(t.remaining);
+      if (t.remaining<=0) {
+        clearInterval(timers[id]); t.running=false; t.done=true;
+        document.getElementById('card-'+id).classList.add('done');
+        document.getElementById('btn-'+id).style.display='none';
+        document.getElementById('check-'+id).style.display='flex';
+        document.getElementById('timer-'+id).textContent='00:00';
+        updateProgress();
+      }
+    },1000);
+  }
+}
+
+function updateProgress() {
+  const done=tasks.filter(t=>t.done).length, total=tasks.length;
+  document.getElementById('progressBar').style.width=Math.round(done/total*100)+'%';
+  document.getElementById('doneCount').textContent=done+' مهمة منجزة';
+}
+
+function goBack() {
+  Object.values(timers).forEach(clearInterval); timers={};
+  document.getElementById('schedule-view').style.display='none';
+  document.getElementById('form-view').style.display='block';
+}
+
+addSubject(); addSubject();
+</script>
+</body>
+</html>
